@@ -230,25 +230,35 @@ Publishing the standard Microsoft 365 service records—an **MX** record for inb
 
 #### PowerShell
 
-1. Query Microsoft Graph for the exact service configuration DNS records required for `rhammell.com`:
+1. Query Microsoft Graph for the required service DNS records and extract the target values from `AdditionalProperties`:
    ```powershell
    Get-MgDomainServiceConfigurationRecord -DomainId "rhammell.com" |
-       Select-Object Label, RecordType, SupportedService, Ttl, AdditionalProperties
+       Select-Object RecordType, Label, Ttl, @{Name = "Value / Target"; Expression = {
+           switch ($_.RecordType) {
+               "Mx"    { "Priority: $($_.AdditionalProperties['preference']) | Target: $($_.AdditionalProperties['mailExchange'])" }
+               "Txt"   { $_.AdditionalProperties['text'] }
+               "CName" { $_.AdditionalProperties['canonicalName'] }
+           }
+       }}
    ```
 
-2. Create the returned **MX**, **SPF TXT**, and **Autodiscover CNAME** records in your external DNS provider.
+2. In your external DNS provider (such as Cloudflare), create the returned Exchange Online records for `rhammell.com` (with any `CNAME` proxy status set to **DNS only**):
+   * **MX Record:** Name `@` -> Points to `rhammell-com.mail.protection.outlook.com` (Priority `0`)
+   * **TXT (SPF) Record:** Name `@` -> Content `v=spf1 include:spf.protection.outlook.com -all`
+   * **CNAME Record:** Name `autodiscover` -> Target `autodiscover.outlook.com`
 
 #### Verification
 
-Query public DNS directly from PowerShell to confirm that each record resolves externally:
+Confirm the public `MX`, `TXT` (SPF), and `CNAME` records resolve externally:
 
 ```powershell
-Resolve-DnsName -Name "rhammell.com" -Type MX
-Resolve-DnsName -Name "rhammell.com" -Type TXT
-Resolve-DnsName -Name "autodiscover.rhammell.com" -Type CNAME
+# Cross-platform DNS checks (macOS / Linux / Windows)
+nslookup -type=MX rhammell.com
+nslookup -type=TXT rhammell.com
+nslookup -type=CNAME autodiscover.rhammell.com
 ```
 
-Expected output returns the `mail.protection.outlook.com` MX endpoint, the `v=spf1 include:spf.protection.outlook.com -all` TXT string, and the `autodiscover.outlook.com` CNAME target.
+Expected output confirms `rhammell-com.mail.protection.outlook.com` as the `MX` target, `v=spf1 include:spf.protection.outlook.com -all` in the `TXT` response, and `autodiscover.outlook.com` for `autodiscover.rhammell.com`.
 
 ---
 
