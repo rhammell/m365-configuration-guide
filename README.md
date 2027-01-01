@@ -232,15 +232,14 @@ Publishing the standard Microsoft 365 service records—an **MX** record for inb
 
 1. Query Microsoft Graph for the required service DNS records and expand `AdditionalProperties` to view the exact target values:
    ```powershell
-   Get-MgDomainServiceConfigurationRecord -DomainId "rhammell.com" |
-       ForEach-Object {
-           [PSCustomObject]@{
-               RecordType = $_.RecordType
-               Label      = $_.Label
-               Ttl        = $_.Ttl
-               Details    = ($_.AdditionalProperties.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join "; "
-           }
-       } | Format-Table -AutoSize -Wrap
+Get-MgDomainServiceConfigurationRecord -DomainId "rhammell.com" |
+    Where-Object { $_.Label -in @("rhammell.com", "autodiscover.rhammell.com", "enterpriseregistration.rhammell.com", "enterpriseenrollment.rhammell.com") -and $_.RecordType -ne "CName" -or $_.Label -ne "rhammell.com" } |
+    Where-Object { $_.Label -notmatch "sip|lync|msoid" } |
+    Select-Object RecordType, Label, @{Name = "Value"; Expression = {
+        ($_.AdditionalProperties.GetEnumerator() |
+            Where-Object { $_.Key -ne "@odata.type" } |
+            ForEach-Object { "$($_.Key): $($_.Value)" }) -join ", "
+    }}
    ```
 
 2. From the returned list, create the **Exchange Online** records in your external DNS provider (plus the two **Intune MDM** records if enrolling Windows devices), setting any `CNAME` proxy status to **DNS only**:
