@@ -12,19 +12,19 @@ Microsoft 365 tasks covered in this guide include:
 - Managing devices and applications with Microsoft Intune
 - Applying security and compliance policies
 
-To demonstrate how these tasks apply to a realistic small-business deployment, this guide uses **RHammell Consulting**, a fictional firm with 20 employees across six departments, as an example. Each task is tied to a specific business or operational requirement, providing context for both how and why Microsoft 365 services and policies are configured.
+To demonstrate how these tasks apply to a realistic small-business deployment, this guide uses **RHammell Consulting**, a fictional firm with 15 employees across four departments, as an example. Each task is tied to a specific business or operational requirement, providing context for both how and why Microsoft 365 services and policies are configured.
 
 ## Guide Structure
 
-The guide is organized into seven sections, which follow the setup of a new tenant from the first administrator sign-in through ongoing management. Each section groups related tasks in the order an IT admin would typically complete them. To revisit a specific task, use the table of contents to jump to the relevant section.
+The guide is organized into nine sections, which follow the setup of a new tenant from the first administrator sign-in through ongoing management. Each section groups related tasks in the order an IT admin would typically complete them. To revisit a specific task, use the table of contents to jump to the relevant section.
 
 Each task follows a five-part structure.
 
-- **Operational Requirement** — Defines what RHammell Consulting needs to accomplish and why.
-- **Microsoft 365 Solution** — Identifies the services and features that meet the requirement and explains why they fit.
-- **Admin Center** — Walks through implementing the solution in the appropriate Microsoft 365 admin center.
-- **PowerShell** — Shows how to implement the same solution from the command line, where supported.
-- **Verification** — Explains how to test the result and confirm that it meets the operational requirement.
+- **Operational Requirement** — Defines what RHammell Consulting needs to accomplish and why
+- **Microsoft 365 Solution** — Identifies the services and features that meet the requirement and explains why they fit
+- **Admin Center** — Walks through implementing the solution in the appropriate Microsoft 365 admin center
+- **PowerShell** — Shows how to implement the same solution from the command line, where supported
+- **Verification** — Explains how to test the result and confirm that it meets the operational requirement
 
 Choose either the Admin Center or PowerShell instructions to implement the solution, then follow the verification steps.
 
@@ -190,9 +190,8 @@ Adding `rhammell.com` to **Microsoft Entra ID** generates a unique `TXT` (or `MX
    New-MgDomain -Id "rhammell.com"
    Get-MgDomainVerificationDnsRecord -DomainId "rhammell.com" |
        Where-Object { $_.RecordType -eq "Txt" } |
-       Select-Object Label, RecordType, Text, Ttl
+       Select-Object Label, RecordType, @{Name = "Text"; Expression = { $_.AdditionalProperties["text"] } }, Ttl
    ```
-
 2. Publish the returned `Text` value (for example, `MS=msXXXXXXXX`) as a `TXT` record at the root (`@`) of `rhammell.com` in your external DNS provider, then wait a few minutes for DNS propagation.
 
 3. Trigger domain ownership verification:
