@@ -54,14 +54,12 @@ The following values are used throughout this guide to represent the Microsoft 3
 | Custom domain to add | `rhammell.com` |
 | Initial administrator account | `admin@rhammell.onmicrosoft.com` |
 | Employee email address format | `firstname.lastname@rhammell.com` |
-| Number of employees | 20 |
-| Number of departments | 6 |
+| Number of employees | 15 |
+| Number of departments | 4 |
 
 ## Table of Contents
 
-## Table of Contents
-
-- [Section 1 — Set up PowerShell tooling and connect to Microsoft 365](#section-1--set-up-powershell-tooling-and-connect-to-microsoft-365)
+- [Section 1 — Set up PowerShell tooling and connect to Microsoft 365](#section-1--set-up-the-powershell-administration-environment)
 - [Section 2 — Configure baseline tenant and domain settings](#section-2--configure-baseline-tenant-and-domain-settings)
 - [Section 3 — Manage users, groups, and licensing](#section-3--manage-users-groups-and-licensing)
 - [Section 4 — Secure identities and authentication](#section-4--secure-identities-and-authentication)
