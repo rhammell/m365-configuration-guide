@@ -256,7 +256,7 @@ Publishing the Microsoft 365 service DNS records in your external DNS zone and b
 3. Bind the Exchange Online, Intune, and authentication services to `rhammell.com` so Microsoft 365 actively monitors the records and displays the domain status as **Healthy**:
 
    ```powershell
-   Update-MgDomain -DomainId "rhammell.com" -SupportedServices @("Email", "Intune", "OrgIdAuthentication")
+   Update-MgDomain -DomainId "rhammell.com" -SupportedServices @("Email", "Intune")
    ```
 
 #### Verification
@@ -275,7 +275,7 @@ nslookup -type=CNAME enterpriseenrollment.rhammell.com
 Get-MgDomain -DomainId "rhammell.com" | Select-Object Id, IsVerified, SupportedServices
 ```
 
-Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `Email`, `Intune`, and `OrgIdAuthentication`.
+Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `{Email,Intune}`,
 
 ---
 
