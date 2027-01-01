@@ -182,6 +182,7 @@ Adding `rhammell.com` to **Microsoft Entra ID** generates a unique `TXT` (or `MX
 3. Choose **Add a TXT record to the domain's DNS records** and copy the generated `MS=msXXXXXXXX` TXT value.
 4. Open your external DNS provider's management console and create a new `TXT` record at the root (`@`) with the copied `MS=msXXXXXXXX` value and a TTL of `3600` (or `1 hour`).
 5. Return to the Microsoft 365 admin center and select **Verify**.
+6. When prompted to connect your domain, select **Skip and do this later**. This will be handled in the next task. 
 
 #### PowerShell
 
@@ -217,23 +218,24 @@ Expected output shows `Id` as `rhammell.com`, `IsVerified` as `True`, and `IsDef
 Verifying domain ownership alone does not route inbound email, authorize outbound mail servers, or enable automatic device enrollment. RHammell Consulting requires public `MX`, `SPF`, and `Autodiscover` records for Exchange Online, along with `enterpriseregistration` and `enterpriseenrollment` records so Windows devices can locate Microsoft Entra ID and Intune automatically.
 
 #### Microsoft 365 Solution
-Publishing the Microsoft 365 service DNS records in your external DNS zone routes mail flow to Exchange Online Protection, prevents spoofing via SPF, enables Outlook client autodiscovery, and supports zero-touch Intune MDM enrollment in Section 7.
+Publishing the Microsoft 365 service DNS records in your external DNS zone and binding the corresponding workloads to `rhammell.com` routes mail flow to Exchange Online Protection, prevents spoofing via SPF, enables Outlook client autodiscovery, and supports zero-touch Intune MDM enrollment in Section 7.
 
 #### Admin Center
 1. Sign in to the **Microsoft 365 admin center** (`https://admin.microsoft.com`) and navigate to **Settings** > **Domains**.
 2. Select `rhammell.com` > **DNS records** > **Manage DNS** > choose **Add your own DNS records** > **Continue**.
-3. Expand both **Exchange and Exchange Online Protection** and **Intune and Mobile Device Management for Microsoft 365** to view the required values, then create these five records in your external DNS provider (such as Cloudflare, setting all `CNAME` records to **DNS only**):
+3. Check the boxes for **Exchange and Exchange Online Protection** and **Intune and Mobile Device Management for Microsoft 365**, then select **Continue**.
+4. Create these five records in your external DNS provider (such as Cloudflare, setting all `CNAME` records to **DNS only**):
    * **MX:** Hostname `@` -> Points to `rhammell-com.mail.protection.outlook.com` (Priority `0`)
    * **TXT (SPF):** Hostname `@` -> Value `v=spf1 include:spf.protection.outlook.com -all`
    * **CNAME (Autodiscover):** Hostname `autodiscover` -> Points to `autodiscover.outlook.com`
    * **CNAME (Entra registration):** Hostname `enterpriseregistration` -> Points to `enterpriseregistration.windows.net`
    * **CNAME (Intune enrollment):** Hostname `enterpriseenrollment` -> Points to `enterpriseenrollment-s.manage.microsoft.com`
-     
-4. Return to the Microsoft 365 admin center and select **Continue** to validate the DNS records.
+5. Return to the Microsoft 365 admin center and select **Continue** to validate the DNS records and mark the domain status as **Healthy**.
 
 #### PowerShell
 
 1. Query Microsoft Graph for the required service DNS records and expand `AdditionalProperties` to view the exact target values:
+
    ```powershell
    Get-MgDomainServiceConfigurationRecord -DomainId "rhammell.com" |
        Where-Object { $_.Label -notmatch "sip|lync|msoid" -and -not ($_.RecordType -eq "CName" -and $_.Label -eq "rhammell.com") } |
@@ -243,6 +245,7 @@ Publishing the Microsoft 365 service DNS records in your external DNS zone route
                ForEach-Object { "$($_.Key): $($_.Value)" }) -join ", "
        }}
    ```
+
 2. From the returned list, create the five **Exchange Online** and **Intune MDM** records in your external DNS provider (with any `CNAME` proxy status set to **DNS only**):
    * **MX (`rhammell.com`):** Name `@` -> Target `rhammell-com.mail.protection.outlook.com` (Priority `0`)
    * **TXT / SPF (`rhammell.com`):** Name `@` -> Content `v=spf1 include:spf.protection.outlook.com -all`
@@ -250,18 +253,29 @@ Publishing the Microsoft 365 service DNS records in your external DNS zone route
    * **CNAME (`enterpriseregistration`):** Name `enterpriseregistration` -> Target `enterpriseregistration.windows.net`
    * **CNAME (`enterpriseenrollment`):** Name `enterpriseenrollment` -> Target `enterpriseenrollment-s.manage.microsoft.com`
 
+3. Bind the Exchange Online, Intune, and authentication services to `rhammell.com` so Microsoft 365 actively monitors the records and displays the domain status as **Healthy**:
+
+   ```powershell
+   Update-MgDomain -DomainId "rhammell.com" -SupportedServices @("Email", "Intune", "OrgIdAuthentication")
+   ```
+
 #### Verification
 
-Confirm the public Exchange Online and Intune DNS records resolve externally using cross-platform DNS commands (`nslookup` works identically on macOS, Linux, and Windows):
+Confirm the public Exchange Online and Intune DNS records resolve externally and verify the domain's supported services in Microsoft Graph:
+
 ```powershell
+# Cross-platform DNS checks (macOS / Linux / Windows)
 nslookup -type=MX rhammell.com
 nslookup -type=TXT rhammell.com
 nslookup -type=CNAME autodiscover.rhammell.com
 nslookup -type=CNAME enterpriseregistration.rhammell.com
 nslookup -type=CNAME enterpriseenrollment.rhammell.com
-```
-Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, and the corresponding Microsoft targets for all three `CNAME` records.
 
+# Confirm services are bound to the domain
+Get-MgDomain -DomainId "rhammell.com" | Select-Object Id, IsVerified, SupportedServices
+```
+
+Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `Email`, `Intune`, and `OrgIdAuthentication`.
 ---
 
 ### Task 2.3: Set `rhammell.com` as the default primary domain
