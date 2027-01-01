@@ -232,14 +232,15 @@ Publishing the standard Microsoft 365 service records—an **MX** record for inb
 
 1. Query Microsoft Graph for the required service DNS records and extract the target values from `AdditionalProperties`:
    ```powershell
-   Get-MgDomainServiceConfigurationRecord -DomainId "rhammell.com" |
-       Select-Object RecordType, Label, Ttl, @{Name = "Value / Target"; Expression = {
-           switch ($_.RecordType) {
-               "Mx"    { "Priority: $($_.AdditionalProperties['preference']) | Target: $($_.AdditionalProperties['mailExchange'])" }
-               "Txt"   { $_.AdditionalProperties['text'] }
-               "CName" { $_.AdditionalProperties['canonicalName'] }
-           }
-       }}
+Get-MgDomainServiceConfigurationRecord -DomainId "rhammell.com" |
+    ForEach-Object {
+        [PSCustomObject]@{
+            RecordType = $_.RecordType
+            Label      = $_.Label
+            Ttl        = $_.Ttl
+            Details    = ($_.AdditionalProperties.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join "; "
+        }
+    } | Format-Table -AutoSize -Wrap
    ```
 
 2. In your external DNS provider (such as Cloudflare), create the returned Exchange Online records for `rhammell.com` (with any `CNAME` proxy status set to **DNS only**):
