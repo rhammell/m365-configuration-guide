@@ -211,27 +211,29 @@ Expected output shows `Id` as `rhammell.com`, `IsVerified` as `True`, and `IsDef
 
 ---
 
-### Task 2.2: Configure DNS records for Microsoft 365 services
+### Task 2.2: Configure Exchange Online and Intune DNS records
 
 #### Operational Requirement
-Once `rhammell.com` is verified, external mail servers and Microsoft 365 desktop or mobile clients need DNS routing records to deliver inbound email to Exchange Online, validate outbound mail authorization, and automatically locate user mailbox settings.
+Verifying domain ownership alone does not route inbound email, authorize outbound mail servers, or enable automatic device enrollment. RHammell Consulting requires public `MX`, `SPF`, and `Autodiscover` records for Exchange Online, along with `enterpriseregistration` and `enterpriseenrollment` records so Windows devices can locate Microsoft Entra ID and Intune automatically.
 
 #### Microsoft 365 Solution
-Publishing the standard Microsoft 365 service records—an **MX** record for inbound mail routing, an **SPF TXT** record authorizing Exchange Online to send mail on behalf of `rhammell.com`, and an **Autodiscover CNAME** record for Outlook client configuration—enables core mail and client connectivity across the tenant.
+Publishing the Microsoft 365 service DNS records in your external DNS zone routes mail flow to Exchange Online Protection, prevents spoofing via SPF, enables Outlook client autodiscovery, and supports zero-touch Intune MDM enrollment in Section 7.
 
 #### Admin Center
-1. In the **Microsoft 365 admin center**, go to **Settings** > **Domains** and select `rhammell.com`.
-2. Open the **DNS records** tab to view the exact values generated for your tenant.
-3. Add the following records in your external DNS provider:
-   * **MX record:** Host `@`, Points to `rhammell-com.mail.protection.outlook.com` (match the exact endpoint shown in your portal), Priority `0`, TTL `3600`.
-   * **TXT record (SPF):** Host `@`, Value `v=spf1 include:spf.protection.outlook.com -all`, TTL `3600`.
-   * **CNAME record (Autodiscover):** Host `autodiscover`, Points to `autodiscover.outlook.com`, TTL `3600`.
-4. Return to the **DNS records** tab in the admin center and select **Check health** to confirm all records validate without errors.
+1. Sign in to the **Microsoft 365 admin center** (`https://admin.microsoft.com`) and navigate to **Settings** > **Domains**.
+2. Select `rhammell.com` > **DNS records** > **Manage DNS** > choose **Add your own DNS records** > **Continue**.
+3. Expand both **Exchange and Exchange Online Protection** and **Intune and Mobile Device Management for Microsoft 365** to view the required values, then create these five records in your external DNS provider (such as Cloudflare, setting all `CNAME` records to **DNS only**):
+   * **MX:** Hostname `@` -> Points to `rhammell-com.mail.protection.outlook.com` (Priority `0`)
+   * **TXT (SPF):** Hostname `@` -> Value `v=spf1 include:spf.protection.outlook.com -all`
+   * **CNAME (Autodiscover):** Hostname `autodiscover` -> Points to `autodiscover.outlook.com`
+   * **CNAME (Entra registration):** Hostname `enterpriseregistration` -> Points to `enterpriseregistration.windows.net`
+   * **CNAME (Intune enrollment):** Hostname `enterpriseenrollment` -> Points to `enterpriseenrollment-s.manage.microsoft.com`
+     
+4. Return to the Microsoft 365 admin center and select **Continue** to validate the DNS records.
 
 #### PowerShell
 
 1. Query Microsoft Graph for the required service DNS records and expand `AdditionalProperties` to view the exact target values:
-
    ```powershell
    Get-MgDomainServiceConfigurationRecord -DomainId "rhammell.com" |
        Where-Object { $_.Label -notmatch "sip|lync|msoid" -and -not ($_.RecordType -eq "CName" -and $_.Label -eq "rhammell.com") } |
@@ -241,28 +243,24 @@ Publishing the standard Microsoft 365 service records—an **MX** record for inb
                ForEach-Object { "$($_.Key): $($_.Value)" }) -join ", "
        }}
    ```
-
-2. From the returned list, create the **Exchange Online** records in your external DNS provider (plus the two **Intune MDM** records if enrolling Windows devices), setting any `CNAME` proxy status to **DNS only**:
+2. From the returned list, create the five **Exchange Online** and **Intune MDM** records in your external DNS provider (with any `CNAME` proxy status set to **DNS only**):
    * **MX (`rhammell.com`):** Name `@` -> Target `rhammell-com.mail.protection.outlook.com` (Priority `0`)
    * **TXT / SPF (`rhammell.com`):** Name `@` -> Content `v=spf1 include:spf.protection.outlook.com -all`
    * **CNAME (`autodiscover`):** Name `autodiscover` -> Target `autodiscover.outlook.com`
-   * **CNAME (`enterpriseregistration`):** Name `enterpriseregistration` -> Target `enterpriseregistration.windows.net` *(optional for Intune)*
-   * **CNAME (`enterpriseenrollment`):** Name `enterpriseenrollment` -> Target `enterpriseenrollment-s.manage.microsoft.com` *(optional for Intune)*
-
-   *(Skip the `sip`, `lyncdiscover`, and `_sip*` records, which apply only to legacy Skype for Business Online.)*
+   * **CNAME (`enterpriseregistration`):** Name `enterpriseregistration` -> Target `enterpriseregistration.windows.net`
+   * **CNAME (`enterpriseenrollment`):** Name `enterpriseenrollment` -> Target `enterpriseenrollment-s.manage.microsoft.com`
 
 #### Verification
 
-Confirm the public `MX`, `TXT` (SPF), and `CNAME` records resolve externally:
-
+Confirm the public Exchange Online and Intune DNS records resolve externally using cross-platform DNS commands (`nslookup` works identically on macOS, Linux, and Windows):
 ```powershell
-# Cross-platform DNS checks (macOS / Linux / Windows)
 nslookup -type=MX rhammell.com
 nslookup -type=TXT rhammell.com
 nslookup -type=CNAME autodiscover.rhammell.com
+nslookup -type=CNAME enterpriseregistration.rhammell.com
+nslookup -type=CNAME enterpriseenrollment.rhammell.com
 ```
-
-Expected output confirms `rhammell-com.mail.protection.outlook.com` as the `MX` target, `v=spf1 include:spf.protection.outlook.com -all` in the `TXT` response, and `autodiscover.outlook.com` for `autodiscover.rhammell.com`.
+Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, and the corresponding Microsoft targets for all three `CNAME` records.
 
 ---
 
