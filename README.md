@@ -276,6 +276,7 @@ Get-MgDomain -DomainId "rhammell.com" | Select-Object Id, IsVerified, SupportedS
 ```
 
 Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `Email`, `Intune`, and `OrgIdAuthentication`.
+
 ---
 
 ### Task 2.3: Set `rhammell.com` as the default primary domain
