@@ -60,7 +60,7 @@ The following values are used throughout this guide to represent the Microsoft 3
 ## Table of Contents
 
 - [Section 1 — Set up PowerShell tooling and connect to Microsoft 365](#section-1--set-up-the-powershell-administration-environment)
-- [Section 2 — Configure baseline tenant and domain settings](#section-2--configure-baseline-tenant-and-domain-settings)
+- [Section 2 — Custom Domain and DNS Configuration](#section-2--custom-domain-and-dns-configuration)
 - [Section 3 — Manage users, groups, and licensing](#section-3--manage-users-groups-and-licensing)
 - [Section 4 — Secure identities and authentication](#section-4--secure-identities-and-authentication)
 - [Section 5 — Configure Exchange Online and email security](#section-5--configure-exchange-online-and-email-security)
@@ -164,7 +164,7 @@ To verify browser-based portal access alongside your command-line setup, sign in
    Disconnect-MgGraph
    Disconnect-ExchangeOnline -Confirm:$false
    ```
-## Section 2 — Configure baseline tenant and domain settings
+## Section 2 - Custom Domain and DNS Configuration
 
 This section establishes the tenant's custom domain identity and core organization settings by verifying domain ownership, configuring Microsoft 365 DNS records, setting the custom domain as the default primary domain, and updating organization profile and technical contact details.
 
@@ -308,50 +308,6 @@ Get-MgDomain | Select-Object Id, IsVerified, IsDefault
 ```
 
 Expected output shows `rhammell.com` with `IsDefault` set to `True` and `rhammell.onmicrosoft.com` with `IsDefault` set to `False`.
-
----
-
-### Task 2.4: Configure organization profile and technical contact details
-
-#### Operational Requirement
-During initial tenant provisioning, only basic company details are captured, leaving physical address fields blank and technical alert routing tied to the initial sign-up contact. Completing the organization profile ensures billing, compliance records, and Microsoft service health notifications point to current RHammell Consulting administrative details.
-
-#### Microsoft 365 Solution
-Updating the tenant's **Organization profile** in Microsoft 365 standardizes the company address, preferred language, and **Technical notification email** (`TechnicalNotificationMails`) so critical service advisories and security alerts route to a dedicated administrative address (`admin@rhammell.com`).
-
-#### Admin Center
-1. In the **Microsoft 365 admin center**, navigate to **Settings** > **Org settings** > **Organization profile**.
-2. Select **Organization information**.
-3. Verify **Name** is set to `RHammell Consulting`, enter the organization's street address, city, state/province, postal code, and phone number, and set **Preferred language** to `English`.
-4. Under **Technical notification email**, enter `admin@rhammell.com` and select **Save**.
-
-#### PowerShell
-
-Update the organization's physical location, preferred language, and technical notification contact:
-
-```powershell
-$OrgId = (Get-MgOrganization).Id
-
-Update-MgOrganization -OrganizationId $OrgId `
-    -Street "100 Main Street" `
-    -City "Charlottesville" `
-    -State "VA" `
-    -PostalCode "22902" `
-    -BusinessPhones @("+1 434-555-0100") `
-    -PreferredLanguage "en" `
-    -TechnicalNotificationMails @("admin@rhammell.com")
-```
-
-#### Verification
-
-Retrieve the updated organization profile properties to confirm all fields saved properly:
-
-```powershell
-Get-MgOrganization | Select-Object DisplayName, Street, City, State, PostalCode, TechnicalNotificationMails
-```
-
-Expected output confirms `DisplayName` is `RHammell Consulting`, the street address fields match your entries, and `TechnicalNotificationMails` includes `admin@rhammell.com`.
-
 
 ## Section 3 — Manage users, groups, and licensing
 
