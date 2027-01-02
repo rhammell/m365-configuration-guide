@@ -546,18 +546,6 @@ Get-MgUser -Filter "endsWith(userPrincipalName, '@rhammell.com')" -ConsistencyLe
 
 Expected output shows all 15 `@rhammell.com` accounts with `LicenseCount` set to `1` and `AssignmentState` set to `Active` (confirming clean group-based license inheritance with zero errors).
 
-#### Verification
-
-Confirm that licenses have propagated to all 15 user accounts without assignment errors:
-
-```powershell
-Get-MgUser -Filter "endsWith(userPrincipalName, '@rhammell.com')" -ConsistencyLevel eventual -Property DisplayName, UserPrincipalName, AssignedLicenses, LicenseAssignmentStates |
-    Select-Object DisplayName, UserPrincipalName, @{Name = "LicenseCount"; Expression = { $_.AssignedLicenses.Count } } |
-    Format-Table -AutoSize
-```
-
-Expected output displays all 15 users with a `LicenseCount` of `1` (allow 1–2 minutes for background license processing to complete).
-
 ---
 
 ### Task 3.5: Assign least-privilege administrative roles
