@@ -517,8 +517,8 @@ Assigning **Microsoft 365 Business Premium** licenses to the four department sec
 Look up the exact Business Premium `SkuId` in your tenant and assign the license to each department security group using `Set-MgGroupLicense`:
 
 ```powershell
-# Retrieve the Business Premium SKU ID (matches both standard and "with Copilot" variants)
-$LicenseSku = Get-MgSubscribedSku | Where-Object { $_.SkuPartNumber -like "*BusinessPremium*" -or $_.SkuPartNumber -eq "SPB" }
+# Matches standard Business Premium (O365_BUSINESS_PREMIUM / SPB) and Copilot-bundled variants
+$LicenseSku = Get-MgSubscribedSku | Where-Object { $_.SkuPartNumber -like "*BUSINESS_PREMIUM*" -or $_.SkuPartNumber -eq "SPB" }
 
 $GroupNames = @("SG-Executive", "SG-Finance", "SG-IT", "SG-Consulting")
 
