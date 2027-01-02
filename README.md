@@ -274,7 +274,7 @@ Get-MgDomain -DomainId "rhammell.com" | Select-Object Id, IsVerified, SupportedS
 ```
 Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `{Email,Intune}`.
 
-> **Note:** Setting `SupportedServices` via PowerShell binds the workloads in Microsoft Entra ID immediately, but leaves the Microsoft 365 admin center wizard in **Setup incomplete** until a DNS check runs. To clear that status in the portal, open **Settings** > **Domains** > `rhammell.com`, select **Continue setup**, and follow the steps in the **Admin Center** section above—skipping step 4 since the records already exist in Cloudflare.
+> **Note:** Setting `SupportedServices` via PowerShell binds the workloads in Microsoft Entra ID immediately, but leaves the Microsoft 365 admin center wizard in **Setup incomplete** until a DNS check runs. To clear that status in the portal, open **Settings** > **Domains** > `rhammell.com`, select **Continue setup**, and follow the steps in the **Admin Center** section above. Skip step 4 since the records already exist in Cloudflare.
 
 ---
 
@@ -316,7 +316,7 @@ This section populates the RHammell Consulting directory with its 15 employee ac
 ### Task 3.1: Create department security groups
 
 #### Operational Requirement
-RHammell Consulting needs structured security groups representing its four functional departments—**Executive**, **Finance**, **IT**, and **Consulting**—to streamline group-based licensing, Conditional Access targeting, and SharePoint or Teams resource permissions without managing individual user assignments.
+RHammell Consulting needs structured security groups representing its four functional departments (**Executive**, **Finance**, **IT**, and **Consulting**) to streamline group-based licensing, Conditional Access targeting, and SharePoint or Teams resource permissions without managing individual user assignments.
 
 #### Microsoft 365 Solution
 Creating cloud-only **Microsoft Entra security groups** (`MailEnabled = $false`, `SecurityEnabled = $true`) provides lightweight directory containers that can be targeted by Microsoft 365 licensing rules, security policies, and access controls across the tenant.
@@ -324,10 +324,10 @@ Creating cloud-only **Microsoft Entra security groups** (`MailEnabled = $false`,
 #### Admin Center
 1. Sign in to the **Microsoft Entra admin center** (`https://entra.microsoft.com`) and navigate to **Identity** > **Groups** > **All groups**.
 2. Select **New group** and configure each of the four groups with **Group type** set to `Security` and **Membership type** set to `Assigned`:
-   * `SG-Executive` — *Executive leadership and company principals*
-   * `SG-Finance` — *Finance, accounting, and billing personnel*
-   * `SG-IT` — *Information technology and systems administration staff*
-   * `SG-Consulting` — *Client-facing consultants and delivery managers*
+   * `SG-Executive` - *Executive leadership and company principals*
+   * `SG-Finance` - *Finance, accounting, and billing personnel*
+   * `SG-IT` - *Information technology and systems administration staff*
+   * `SG-Consulting` - *Client-facing consultants and delivery managers*
 3. Select **Create** after configuring each group.
 
 #### PowerShell
@@ -549,7 +549,7 @@ Expected output displays all 15 users with a `LicenseCount` of `1` (allow 1–2 
 Using the `admin@rhammell.onmicrosoft.com` Global Administrator account for routine user support, password resets, and mailbox management increases the blast radius of credential compromise. Daily administrative tasks must be delegated to IT personnel using least-privilege directory roles.
 
 #### Microsoft 365 Solution
-Assigning built-in **Microsoft Entra ID role-based access control (RBAC)** roles—such as **User Administrator** and **Exchange Administrator** for the IT Systems Administrator, and **Helpdesk Administrator** for the IT Support Specialist—grants scoped operational permissions while reserving Global Administrator strictly for emergency break-glass access.
+Assigning built-in **Microsoft Entra ID role-based access control (RBAC)** roles (such as **User Administrator** and **Exchange Administrator** for the IT Systems Administrator, and **Helpdesk Administrator** for the IT Support Specialist) grants scoped operational permissions while reserving Global Administrator strictly for emergency break-glass access.
 
 #### Admin Center
 1. In the **Microsoft Entra admin center**, navigate to **Identity** > **Roles & admins** > **Roles & admins**.
@@ -715,7 +715,7 @@ Expected output shows `IsEnabled` set to `False`.
 With Security Defaults disabled, all 15 RHammell Consulting employees require a baseline Conditional Access policy enforcing multi-factor authentication across cloud applications while exempting the emergency break-glass account.
 
 #### Microsoft 365 Solution
-A tenant-wide **Conditional Access policy** (`CA001: Require MFA for All Users`) targeting `All` users and `All` cloud apps—with `breakglass@rhammell.onmicrosoft.com` explicitly excluded—enforces modern MFA on every interactive sign-in.
+A tenant-wide **Conditional Access policy** (`CA001: Require MFA for All Users`) targeting `All` users and `All` cloud apps, with `breakglass@rhammell.onmicrosoft.com` explicitly excluded, enforces modern MFA on every interactive sign-in.
 
 #### Admin Center
 1. In the **Microsoft Entra admin center**, navigate to **Protection** > **Conditional Access** > **Policies**.
@@ -858,7 +858,7 @@ Expected output confirms the policy targets `SG-Executive` and `SG-IT` along wit
 ### Task 4.5: Block legacy authentication protocols
 
 #### Operational Requirement
-Legacy authentication clients—such as POP3, IMAP4, SMTP AUTH, and older Office desktop clients—do not support modern OAuth 2.0 tokens or MFA prompts, allowing attackers to bypass MFA via password-spray attacks against legacy endpoints.
+Legacy authentication clients (such as POP3, IMAP4, SMTP AUTH, and older Office desktop clients) do not support modern OAuth 2.0 tokens or MFA prompts, allowing attackers to bypass MFA via password-spray attacks against legacy endpoints.
 
 #### Microsoft 365 Solution
 A **Conditional Access policy** (`CA003: Block Legacy Authentication`) targeting `Exchange ActiveSync clients` and `Other clients` with the **Block access** grant control prevents legacy protocols from authenticating against the tenant.
@@ -1238,7 +1238,7 @@ This section establishes secure collaboration and document storage across RHamme
 ### Task 6.1: Provision department Teams workspaces
 
 #### Operational Requirement
-RHammell Consulting needs structured collaboration workspaces for its four functional departments—**Executive**, **Finance**, **IT**, and **Consulting**—so each department has a dedicated Microsoft Team and underlying SharePoint document library isolated from unauthorized internal users.
+RHammell Consulting needs structured collaboration workspaces for its four functional departments (**Executive**, **Finance**, **IT**, and **Consulting**) so each department has a dedicated Microsoft Team and underlying SharePoint document library isolated from unauthorized internal users.
 
 #### Microsoft 365 Solution
 Creating private **Microsoft Teams** (`Visibility = Private`) backed by Microsoft 365 Groups provisions a dedicated chat workspace, shared calendar, and SharePoint team site per department while restricting membership strictly to authorized staff.
@@ -1246,10 +1246,10 @@ Creating private **Microsoft Teams** (`Visibility = Private`) backed by Microsof
 #### Admin Center
 1. Sign in to the **Microsoft Teams admin center** (`https://admin.teams.microsoft.com`) and navigate to **Teams** > **Manage teams**.
 2. Select **+ Add** and create four **Private** teams with `admin@rhammell.onmicrosoft.com` (or the respective department lead) as the initial team owner:
-   * `Executive Leadership` — *Confidential leadership planning and governance*
-   * `Finance & Accounting` — *Financial operations, budgeting, and billing workflows*
-   * `IT Operations` — *Systems administration, security operations, and support*
-   * `Consulting Delivery` — *Client engagements, methodologies, and delivery resources*
+   * `Executive Leadership` - *Confidential leadership planning and governance*
+   * `Finance & Accounting` - *Financial operations, budgeting, and billing workflows*
+   * `IT Operations` - *Systems administration, security operations, and support*
+   * `Consulting Delivery` - *Client engagements, methodologies, and delivery resources*
 3. Open each team's **Members** tab and add the employees from the corresponding department (`Executive`, `Finance`, `IT`, and `Consulting`).
 
 #### PowerShell
@@ -1524,7 +1524,7 @@ Expected output shows `SPB` (Microsoft 365 Business Premium) with `15` consumed 
 Unencrypted laptops, disabled firewalls, or unpatched operating systems expose RHammell Consulting data to theft and malware compromise. Devices must pass baseline security health checks before being trusted to access corporate email and SharePoint files.
 
 #### Microsoft 365 Solution
-Creating a **Windows 10/11 compliance policy** in Microsoft Intune evaluates enrolled devices against mandatory health requirements—including **BitLocker encryption**, **Secure Boot**, **Microsoft Defender Antivirus**, active firewall protection, and minimum OS build versions—and marks non-compliant endpoints for Conditional Access enforcement.
+Creating a **Windows 10/11 compliance policy** in Microsoft Intune evaluates enrolled devices against mandatory health requirements (including **BitLocker encryption**, **Secure Boot**, **Microsoft Defender Antivirus**, active firewall protection, and minimum OS build versions) and marks non-compliant endpoints for Conditional Access enforcement.
 
 #### Admin Center
 1. In the **Microsoft Intune admin center**, navigate to **Devices** > **Compliance** > **Policies** and select **+ Create policy**.
@@ -1713,7 +1713,7 @@ Expected output confirms `Microsoft 365 Apps for Business` is published in Intun
 ### Task 7.5: Require compliant devices for corporate resource access via Conditional Access
 
 #### Operational Requirement
-Enforcing MFA alone still allows employees to download sensitive company files onto unmanaged, unencrypted personal computers. RHammell Consulting requires high-risk departments (`SG-Executive` and `SG-Finance`)—and eventually all staff—to access Microsoft 365 cloud apps from Intune-compliant workstations.
+Enforcing MFA alone still allows employees to download sensitive company files onto unmanaged, unencrypted personal computers. RHammell Consulting requires high-risk departments (`SG-Executive` and `SG-Finance`), and eventually all staff, to access Microsoft 365 cloud apps from Intune-compliant workstations.
 
 #### Microsoft 365 Solution
 A **Conditional Access policy** (`CA004: Require Compliant Device for Executive & Finance`) requiring the **Require device to be marked as compliant** grant control blocks unmanaged endpoints from accessing corporate data while exempting the emergency break-glass account.
@@ -1814,18 +1814,18 @@ Expected output displays `UnifiedAuditLogIngestionEnabled` as `True`.
 ### Task 8.2: Create and publish Microsoft Purview sensitivity labels
 
 #### Operational Requirement
-Employees handle documents with varying confidentiality levels—ranging from public marketing materials to confidential client deliverables and restricted executive or financial records. RHammell Consulting requires standardized classification labels that visually mark files and apply encryption where appropriate.
+Employees handle documents with varying confidentiality levels, ranging from public marketing materials to confidential client deliverables and restricted executive or financial records. RHammell Consulting requires standardized classification labels that visually mark files and apply encryption where appropriate.
 
 #### Microsoft 365 Solution
-Creating and publishing **Microsoft Purview sensitivity labels** (`Public`, `Internal`, `Confidential`, and `Restricted - Executive & Finance`) via a tenant-wide label policy allows users to classify Word, Excel, PowerPoint, and PDF files—and automatically encrypts `Restricted` documents so only authorized internal users can open them.
+Creating and publishing **Microsoft Purview sensitivity labels** (`Public`, `Internal`, `Confidential`, and `Restricted - Executive & Finance`) via a tenant-wide label policy allows users to classify Word, Excel, PowerPoint, and PDF files and automatically encrypts `Restricted` documents so only authorized internal users can open them.
 
 #### Admin Center
 1. Sign in to the **Microsoft Purview portal** (`https://purview.microsoft.com`) and navigate to **Solutions** > **Information protection** > **Labels**.
 2. Select **+ Create a label** and configure four progressive labels scoped to **Items** (Files & emails):
-   * `Public` — *Approved for external distribution* (no encryption or content marking).
-   * `Internal` — *Default classification for routine internal business communications* (no encryption).
-   * `Confidential` — *Client deliverables and sensitive operational documents* (add subtle footer marking: `Confidential - RHammell Consulting`).
-   * `Restricted` — *Highly sensitive executive, HR, and financial records* (enable **Control access** permissions granting access only to `SG-Executive` and `SG-Finance`, and add header/footer markings).
+   * `Public` - *Approved for external distribution* (no encryption or content marking).
+   * `Internal` - *Default classification for routine internal business communications* (no encryption).
+   * `Confidential` - *Client deliverables and sensitive operational documents* (add subtle footer marking: `Confidential - RHammell Consulting`).
+   * `Restricted` - *Highly sensitive executive, HR, and financial records* (enable **Control access** permissions granting access only to `SG-Executive` and `SG-Finance`, and add header/footer markings).
 3. Navigate to **Information protection** > **Label policies**, select **Publish labels**, include all four labels, publish them to **All users and groups**, set `Internal` as the default label for documents and emails, and name the policy `RHammell-Default-Label-Policy`.
 
 #### PowerShell
@@ -1933,7 +1933,7 @@ Expected output confirms `Mode` is `Enable`, `Disabled` is `False`, `BlockAccess
 ### Task 8.4: Configure tenant-wide retention policies
 
 #### Operational Requirement
-Accidental deletion of emails, Teams messages, or SharePoint documents—or deliberate purging by a departing employee—can cause permanent data loss if retention boundaries are not defined. RHammell Consulting requires a baseline retention window across core collaboration workloads.
+Accidental deletion of emails, Teams messages, or SharePoint documents, or deliberate purging by a departing employee, can cause permanent data loss if retention boundaries are not defined. RHammell Consulting requires a baseline retention window across core collaboration workloads.
 
 #### Microsoft 365 Solution
 Creating a **Microsoft Purview retention policy** (`RET-Baseline-3-Year-Retention`) scoped to **Exchange email**, **SharePoint sites**, and **OneDrive accounts** retains content for **3 years (1,095 days)** after creation even if a user deletes items from their mailbox or Recycle Bin, while leaving permanent deletion unlocked once the 3-year period expires.
@@ -2028,7 +2028,7 @@ This section establishes ongoing operational visibility and lifecycle governance
 ### Task 9.1: Configure service health alerts and Message Center preferences
 
 #### Operational Requirement
-Service disruptions in Exchange Online, Microsoft Teams, or Microsoft Entra ID—as well as upcoming deprecations or feature changes—require proactive notification to IT administrators rather than waiting for employee support tickets. RHammell Consulting requires automated email alerts for service incidents and weekly digests of major Message Center updates.
+Service disruptions in Exchange Online, Microsoft Teams, or Microsoft Entra ID, as well as upcoming deprecations or feature changes, require proactive notification to IT administrators rather than waiting for employee support tickets. RHammell Consulting requires automated email alerts for service incidents and weekly digests of major Message Center updates.
 
 #### Microsoft 365 Solution
 Configuring **Service health email notifications** and **Message Center preferences** in the Microsoft 365 admin center routes real-time incident advisories and weekly change summaries directly to `admin@rhammell.com` (and `it-support@rhammell.com`).
@@ -2077,7 +2077,7 @@ Reviewing **Microsoft Secure Score** in the Microsoft Defender portal aggregates
 #### Admin Center
 1. Sign in to the **Microsoft Defender portal** (`https://security.microsoft.com`) and navigate to **Exposure management** > **Secure score** (or **Secure score** under **Home**).
 2. Review the current tenant score percentage and filter **Recommended actions** by **Status** (`To address` vs. `Completed`).
-3. Confirm that previously configured controls—such as MFA enforcement, legacy authentication blocking, DKIM/DMARC, and anti-phishing policies—register as **Completed** (allow up to 24–48 hours for score recalculation after initial setup).
+3. Confirm that previously configured controls (such as MFA enforcement, legacy authentication blocking, DKIM/DMARC, and anti-phishing policies) register as **Completed** (allow up to 24–48 hours for score recalculation after initial setup).
 
 #### PowerShell
 
@@ -2111,14 +2111,14 @@ Expected output displays the numeric `CurrentScore` and `MaxScore` values for th
 ### Task 9.3: Configure security and activity alert policies
 
 #### Operational Requirement
-High-risk administrative events—such as privilege elevation to Global Administrator, creation of external inbox forwarding rules, or unusual file deletion spikes—must trigger immediate notifications so IT personnel can investigate promptly.
+High-risk administrative events (such as privilege elevation to Global Administrator, creation of external inbox forwarding rules, or unusual file deletion spikes) must trigger immediate notifications so IT personnel can investigate promptly.
 
 #### Microsoft 365 Solution
 Enabling and customizing **Microsoft Purview alert policies** routes high-severity activity notifications directly to `admin@rhammell.com` and `it-support@rhammell.com` whenever critical security or compliance thresholds are triggered.
 
 #### Admin Center
 1. Sign in to the **Microsoft Defender portal** (`https://security.microsoft.com`) and navigate to **Policies & rules** > **Alert policy** (or **Microsoft Purview portal** > **Solutions** > **Audit** > **Alert policies**).
-2. Verify that built-in high-severity policies—including **Elevation of Exchange admin privilege**, **Creation of forwarding/redirect rule**, and **Malware campaign detected and blocked**—are set to **On**.
+2. Verify that built-in high-severity policies (including **Elevation of Exchange admin privilege**, **Creation of forwarding/redirect rule**, and **Malware campaign detected and blocked**) are set to **On**.
 3. Open **Creation of forwarding/redirect rule**, select **Edit policy**, ensure `admin@rhammell.com` and `it-support@rhammell.com` are listed under **Send email notifications**, and select **Save**.
 
 #### PowerShell
