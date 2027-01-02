@@ -322,7 +322,7 @@ RHammell Consulting needs structured security groups representing its four funct
 Creating cloud-only **Microsoft Entra security groups** (`MailEnabled = $false`, `SecurityEnabled = $true`) provides lightweight directory containers that can be targeted by Microsoft 365 licensing rules, security policies, and access controls across the tenant.
 
 #### Admin Center
-1. Sign in to the **Microsoft Entra admin center** (`https://entra.microsoft.com`) and navigate to **Identity** > **Groups** > **All groups**.
+1. Sign in to the **Microsoft Entra admin center** (`https://entra.microsoft.com`) and navigate to **Entra ID** > **Groups** > **All groups**.
 2. Select **New group** and configure each of the four groups with **Group type** set to `Security` and **Membership type** set to `Assigned`:
    * `SG-Executive` - *Executive leadership and company principals*
    * `SG-Finance` - *Finance, accounting, and billing personnel*
@@ -365,78 +365,83 @@ Expected output displays `SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulti
 
 ---
 
-### Task 3.2: Create user accounts in bulk via CSV
+### Task 3.2: Bulk Create Employee User Accounts
 
 #### Operational Requirement
-Manually provisioning 15 individual user accounts through web forms is slow and prone to inconsistent naming, job title formatting, or missing usage locations. RHammell Consulting requires a repeatable bulk import workflow that standardizes employee attributes across all four departments.
+Manually creating 15 individual user accounts through the portal introduces typographical errors in user principal names (UPNs), inconsistent department tags, and missing usage locations (which blocks license assignment). 
+RHammell Consulting requires a repeatable, auditable onboarding workflow that provisions all 15 employees across Executive, Finance, IT, and Consulting with standardized `firstname.lastname@rhammell.com` sign-in names and enforced initial password resets.
 
 #### Microsoft 365 Solution
-Using a structured **CSV roster file** with `New-MgUser` (or the Entra admin center **Bulk create users** workflow) provisions all 15 accounts consistently, populates key directory metadata (`Department`, `JobTitle`, `UsageLocation`), and enforces password changes at first sign-in (`ForceChangePasswordNextSignIn = $true`).
+Using a structured CSV roster file with `New-MgUser` (or the Microsoft Entra admin center **Bulk create users** workflow) provisions all 15 accounts consistently, populates key directory metadata (`Department`, `JobTitle`, `UsageLocation`), and enforces password changes at first sign-in (`ForceChangePasswordNextSignIn = $true`).
+The Entra admin center is preferred over the Microsoft 365 admin center because it allows you to define exact initial passwords in the CSV, leaves accounts unlicensed so group-based licensing can assign Business Premium cleanly in Task 3.4, and provides downloadable per-row audit logs.
 
-#### Admin Center
-1. Prepare a CSV file containing the 15 employee records (matching the columns in the PowerShell step below).
-2. In the **Microsoft Entra admin center**, navigate to **Identity** > **Users** > **All users**.
-3. Select **Bulk operations** > **Bulk create**.
-4. Download the sample template if needed, upload your populated CSV file, and select **Submit**.
+#### Roster File (`users.csv`)
+Save the following roster as `users.csv`. It uses the exact Microsoft Entra bulk-create column headers so the same file works directly in both the Entra admin center and the PowerShell script below:
 
-#### PowerShell
-
-1. Save the following 15-employee roster to a local file named `users.csv` in your working directory:
-   ```csv
-   DisplayName,UserPrincipalName,MailNickname,GivenName,Surname,JobTitle,Department,UsageLocation
-   Elena Vance,evance@rhammell.com,evance,Elena,Vance,Chief Executive Officer,Executive,US
-   Marcus Thorne,mthorne@rhammell.com,mthorne,Marcus,Thorne,Managing Partner,Executive,US
-   Claire Sterling,csterling@rhammell.com,csterling,Claire,Sterling,Chief Financial Officer,Finance,US
-   David Park,dpark@rhammell.com,dpark,David,Park,Senior Accountant,Finance,US
-   Hannah Abbott,habbott@rhammell.com,habbott,Hannah,Abbott,Billing Specialist,Finance,US
-   Liam O'Connor,loconnor@rhammell.com,loconnor,Liam,O'Connor,IT Systems Administrator,IT,US
-   Priya Patel,ppatel@rhammell.com,ppatel,Priya,Patel,IT Support Specialist,IT,US
-   Jordan Rivera,jrivera@rhammell.com,jrivera,Jordan,Rivera,Principal Consultant,Consulting,US
-   Sophia Chen,schen@rhammell.com,schen,Sophia,Chen,Senior Consultant,Consulting,US
-   Noah Bennett,nbennett@rhammell.com,nbennett,Noah,Bennett,Senior Consultant,Consulting,US
-   Maya Lin,mlin@rhammell.com,mlin,Maya,Lin,Engagement Manager,Consulting,US
-   Ethan Brooks,ebrooks@rhammell.com,ebrooks,Ethan,Brooks,Solutions Architect,Consulting,US
-   Olivia Grant,ogrant@rhammell.com,ogrant,Olivia,Grant,Management Consultant,Consulting,US
-   Lucas Morales,lmorales@rhammell.com,lmorales,Lucas,Morales,Technical Consultant,Consulting,US
-   Ava Jenkins,ajenkins@rhammell.com,ajenkins,Ava,Jenkins,Associate Consultant,Consulting,US
-   ```
-
-2. Import `users.csv` and create each user account with a temporary initial password requiring reset at first login:
-   ```powershell
-   $PasswordProfile = @{
-       Password                      = "TempP@ss2026!ChangeMe"
-       ForceChangePasswordNextSignIn = $true
-   }
-
-   Import-Csv -Path ".\users.csv" | ForEach-Object {
-       New-MgUser `
-           -DisplayName $_.DisplayName `
-           -UserPrincipalName $_.UserPrincipalName `
-           -MailNickname $_.MailNickname `
-           -GivenName $_.GivenName `
-           -Surname $_.Surname `
-           -JobTitle $_.JobTitle `
-           -Department $_.Department `
-           -UsageLocation $_.UsageLocation `
-           -AccountEnabled:$true `
-           -PasswordProfile $PasswordProfile
-   }
-   ```
-   *(Note: Setting `UsageLocation` to `US` is required before Microsoft 365 licenses can be assigned to an account.)*
-
-#### Verification
-
-Query the directory for all `@rhammell.com` user accounts and confirm the count and attributes:
-
-```powershell
-$Users = Get-MgUser -Filter "endsWith(userPrincipalName, '@rhammell.com')" -ConsistencyLevel eventual -CountVariable UserCount |
-    Select-Object DisplayName, UserPrincipalName, Department, JobTitle, UsageLocation
-
-$Users | Format-Table -AutoSize
-Write-Output "Total provisioned users: $($Users.Count)"
+```csv
+Name [displayName] Required,User name [userPrincipalName] Required,Initial password [passwordProfile] Required,Account enabled (true/false) [accountEnabled],First name [givenName],Last name [surname],Job title [jobTitle],Department [department],Usage location [usageLocation]
+Robert Hammell,robert.hammell@rhammell.com,TempPass2027!01,true,Robert,Hammell,Managing Principal,Executive,US
+Elena Vance,elena.vance@rhammell.com,TempPass2027!02,true,Elena,Vance,Chief Operating Officer,Executive,US
+Marcus Thorne,marcus.thorne@rhammell.com,TempPass2027!03,true,Marcus,Thorne,Director of Finance,Finance,US
+Priya Nair,priya.nair@rhammell.com,TempPass2027!04,true,Priya,Nair,Senior Accountant,Finance,US
+David Chen,david.chen@rhammell.com,TempPass2027!05,true,David,Chen,IT Systems Administrator,IT,US
+Sarah Jenkins,sarah.jenkins@rhammell.com,TempPass2027!06,true,Sarah,Jenkins,Security Analyst,IT,US
+Alex Rivera,alex.rivera@rhammell.com,TempPass2027!07,true,Alex,Rivera,Principal Consultant,Consulting,US
+Jordan Patel,jordan.patel@rhammell.com,TempPass2027!08,true,Jordan,Patel,Senior Consultant,Consulting,US
+Hannah Brooks,hannah.brooks@rhammell.com,TempPass2027!09,true,Hannah,Brooks,Senior Consultant,Consulting,US
+Liam O'Connor,liam.oconnor@rhammell.com,TempPass2027!10,true,Liam,O'Connor,Cloud Consultant,Consulting,US
+Maya Lin,maya.lin@rhammell.com,TempPass2027!11,true,Maya,Lin,Cloud Consultant,Consulting,US
+Noah Bennett,noah.bennett@rhammell.com,TempPass2027!12,true,Noah,Bennett,Technical Consultant,Consulting,US
+Chloe Morales,chloe.morales@rhammell.com,TempPass2027!13,true,Chloe,Morales,Technical Consultant,Consulting,US
+Ethan Foster,ethan.foster@rhammell.com,TempPass2027!14,true,Ethan,Foster,Associate Consultant,Consulting,US
+Sophia Kim,sophia.kim@rhammell.com,TempPass2027!15,true,Sophia,Kim,Associate Consultant,Consulting,US
 ```
 
-Expected output lists all 15 users across `Executive` (2), `Finance` (3), `IT` (2), and `Consulting` (8) with `UsageLocation` set to `US`.
+#### Admin Center
+1. Sign in to the **Microsoft Entra admin center** (`https://entra.microsoft.com`) and navigate to **Entra ID** > **Users** > **All users**.
+2. In the top toolbar, select **Bulk operations** > **Bulk create**.
+3. Under **Upload your csv file**, browse to and select `users.csv`, confirm the validation status reads **File uploaded successfully**, and select **Submit**.
+4. Select the notification toast (or navigate to **Entra ID** > **Users** > **Bulk operation results**) to monitor progress until all 15 rows show **Succeeded**.
+
+#### PowerShell
+Import `users.csv` and provision each user account with `New-MgUser`, enforcing a password change at first sign-in:
+
+```powershell
+$Users = Import-Csv -Path "./users.csv"
+
+foreach ($User in $Users) {
+    $PasswordProfile = @{
+        ForceChangePasswordNextSignIn = $true
+        Password                      = $User.'Initial password [passwordProfile] Required'
+    }
+
+    $AccountEnabled = [System.Convert]::ToBoolean($User.'Account enabled (true/false) [accountEnabled]')
+    $MailNickname   = ($User.'User name [userPrincipalName] Required').Split('@')[0]
+
+    New-MgUser `
+        -DisplayName $User.'Name [displayName] Required' `
+        -UserPrincipalName $User.'User name [userPrincipalName] Required' `
+        -MailNickname $MailNickname `
+        -GivenName $User.'First name [givenName]' `
+        -Surname $User.'Last name [surname]' `
+        -JobTitle $User.'Job title [jobTitle]' `
+        -Department $User.'Department [department]' `
+        -UsageLocation $User.'Usage location [usageLocation]' `
+        -AccountEnabled:$AccountEnabled `
+        -PasswordProfile $PasswordProfile
+}
+```
+
+#### Verification
+Query Microsoft Entra ID to confirm all 15 custom-domain accounts exist with their expected department, job title, and usage location attributes:
+
+```powershell
+Get-MgUser -Filter "endsWith(userPrincipalName, '@rhammell.com')" -ConsistencyLevel eventual -CountVariable UserCount -Property DisplayName, UserPrincipalName, Department, JobTitle, UsageLocation, AccountEnabled |
+    Select-Object DisplayName, UserPrincipalName, Department, JobTitle, UsageLocation, AccountEnabled |
+    Sort-Object Department, DisplayName
+```
+
+Expected output lists all 15 `@rhammell.com` accounts (`$UserCount` equals `15`), with `UsageLocation` set to `US`, `AccountEnabled` set to `True`, and accurate `Department` and `JobTitle` values across Executive (2), Finance (2), IT (2), and Consulting (9).
 
 ---
 
