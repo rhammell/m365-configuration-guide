@@ -557,27 +557,26 @@ Expected output shows all 15 `@rhammell.com` accounts with `LicenseCount` set to
 Using the `admin@rhammell.onmicrosoft.com` Global Administrator account for routine user support, password resets, and mailbox management increases the blast radius of credential compromise. Daily administrative tasks must be delegated to IT personnel using least-privilege directory roles.
 
 #### Microsoft 365 Solution
-Assigning built-in **Microsoft Entra ID role-based access control (RBAC)** roles (such as **User Administrator** and **Exchange Administrator** for the IT Systems Administrator, and **Helpdesk Administrator** for the IT Support Specialist) grants scoped operational permissions while reserving Global Administrator strictly for emergency break-glass access.
+Assigning built-in **Microsoft Entra ID role-based access control (RBAC)** roles (such as **User Administrator** and **Exchange Administrator** for the IT Systems Administrator, and **Helpdesk Administrator** for the Security Analyst) grants scoped operational permissions while reserving Global Administrator strictly for emergency break-glass access.
 
 #### Admin Center
-1. In the **Microsoft Entra admin center**, navigate to **Identity** > **Roles & admins** > **Roles & admins**.
+1. In the **Microsoft Entra admin center**, navigate to **Entra ID** > **Roles & admins** > **Roles & admins**.
 2. Assign the following directory roles to your IT staff:
-   * Open **User Administrator**, select **+ Add assignments**, and assign **Liam O'Connor** (`loconnor@rhammell.com`).
-   * Open **Exchange Administrator**, select **+ Add assignments**, and assign **Liam O'Connor** (`loconnor@rhammell.com`).
-   * Open **Helpdesk Administrator**, select **+ Add assignments**, and assign **Priya Patel** (`ppatel@rhammell.com`).
+  - Open **User Administrator**, select **+ Add assignments**, and assign **David Chen** (`david.chen@rhammell.com`).
+  - Open **Exchange Administrator**, select **+ Add assignments**, and assign **David Chen** (`david.chen@rhammell.com`).
+  - Open **Helpdesk Administrator**, select **+ Add assignments**, and assign **Sarah Jenkins** (`sarah.jenkins@rhammell.com`).
 
 #### PowerShell
-
-Activate the built-in directory role templates if needed and assign the scoped administrative roles to Liam O'Connor and Priya Patel:
+Activate the built-in directory role templates if needed and assign the scoped administrative roles to IT staff David Chen and Sarah Jenkins:
 
 ```powershell
-$Liam  = Get-MgUser -UserId "loconnor@rhammell.com"
-$Priya = Get-MgUser -UserId "ppatel@rhammell.com"
+$David = Get-MgUser -UserId "david.chen@rhammell.com"
+$Sarah = Get-MgUser -UserId "sarah.jenkins@rhammell.com"
 
 $RoleAssignments = @(
-    @{ RoleName = "User Administrator";     UserId = $Liam.Id },
-    @{ RoleName = "Exchange Administrator"; UserId = $Liam.Id },
-    @{ RoleName = "Helpdesk Administrator"; UserId = $Priya.Id }
+    @{ RoleName = "User Administrator";     UserId = $David.Id },
+    @{ RoleName = "Exchange Administrator"; UserId = $David.Id },
+    @{ RoleName = "Helpdesk Administrator"; UserId = $Sarah.Id }
 )
 
 foreach ($Assignment in $RoleAssignments) {
@@ -593,7 +592,6 @@ foreach ($Assignment in $RoleAssignments) {
 ```
 
 #### Verification
-
 Query the members of each assigned administrative role to verify least-privilege delegation:
 
 ```powershell
@@ -602,16 +600,15 @@ foreach ($RoleName in @("User Administrator", "Exchange Administrator", "Helpdes
     $Members = Get-MgDirectoryRoleMember -DirectoryRoleId $Role.Id
     foreach ($Member in $Members) {
         [PSCustomObject]@{
-            Role        = $RoleName
-            AssignedTo  = $Member.AdditionalProperties["displayName"]
-            UPN         = $Member.AdditionalProperties["userPrincipalName"]
+            Role       = $RoleName
+            AssignedTo = $Member.AdditionalProperties["displayName"]
+            UPN        = $Member.AdditionalProperties["userPrincipalName"]
         }
     }
 }
 ```
 
-Expected output confirms `Liam O'Connor` (`loconnor@rhammell.com`) holds **User Administrator** and **Exchange Administrator**, and `Priya Patel` (`ppatel@rhammell.com`) holds **Helpdesk Administrator**.
-
+Expected output confirms `David Chen` (`david.chen@rhammell.com`) holds **User Administrator** and **Exchange Administrator**, and `Sarah Jenkins` (`sarah.jenkins@rhammell.com`) holds **Helpdesk Administrator**.
 
 ## Section 4 - Secure identities and authentication
 
