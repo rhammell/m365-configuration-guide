@@ -258,11 +258,9 @@ Publishing the Microsoft 365 service DNS records in your external DNS zone and b
    ```powershell
    Update-MgDomain -DomainId "rhammell.com" -SupportedServices @("Email", "Intune")
    ```
-
 #### Verification
 
 Confirm the public Exchange Online and Intune DNS records resolve externally and verify the domain's supported services in Microsoft Graph:
-
 ```powershell
 # Cross-platform DNS checks (macOS / Linux / Windows)
 nslookup -type=MX rhammell.com
@@ -274,10 +272,9 @@ nslookup -type=CNAME enterpriseenrollment.rhammell.com
 # Confirm services are bound to the domain
 Get-MgDomain -DomainId "rhammell.com" | Select-Object Id, IsVerified, SupportedServices
 ```
-
 Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `{Email,Intune}`.
 
-> **Note:** Setting `SupportedServices` via PowerShell binds the workloads in Microsoft Entra ID immediately, but leaves the Microsoft 365 admin center wizard in **Setup incomplete** until a DNS check runs. To clear that status in the portal, open **Settings** > **Domains** > `rhammell.com`, select **Continue setup** in the top toolbar, and click **Continue** through the DNS check screen.
+> **Note:** Setting `SupportedServices` via PowerShell binds the workloads in Microsoft Entra ID immediately, but leaves the Microsoft 365 admin center wizard in **Setup incomplete** until a DNS check runs. To clear that status in the portal, open **Settings** > **Domains** > `rhammell.com`, select **Continue setup**, and follow the steps in the **Admin Center** section above—skipping step 4 since the records already exist in Cloudflare.
 
 ---
 
