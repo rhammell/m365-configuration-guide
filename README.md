@@ -567,9 +567,12 @@ Assigning built-in **Microsoft Entra ID role-based access control (RBAC)** roles
   - Open **Helpdesk Administrator**, select **+ Add assignments**, and assign **Sarah Jenkins** (`sarah.jenkins@rhammell.com`).
 
 #### PowerShell
-Activate the built-in directory role templates if needed and assign the scoped administrative roles to IT staff David Chen and Sarah Jenkins:
+Connect with the `RoleManagement.ReadWrite.Directory` permission scope, activate the built-in directory role templates if needed, and assign the scoped administrative roles to David Chen and Sarah Jenkins:
 
 ```powershell
+# Ensure the session includes role-assignment permissions before modifying directory roles
+Connect-MgGraph -Scopes "RoleManagement.ReadWrite.Directory", "Directory.ReadWrite.All"
+
 $David = Get-MgUser -UserId "david.chen@rhammell.com"
 $Sarah = Get-MgUser -UserId "sarah.jenkins@rhammell.com"
 
@@ -579,11 +582,9 @@ $RoleAssignments = @(
     @{ RoleName = "Helpdesk Administrator"; UserId = $Sarah.Id }
 )
 
-foreach ($Assignment in $RoleAssignments) {
-    $Role = Get-MgDirectoryRole -Filter "displayName eq '$($Assignment.RoleName)'"
-    if (-not $Role) {
-        $Template = Get-MgDirectoryRoleTemplate | Where-Object { $_.DisplayName -eq $Assignment.RoleName }
-        $Role = New-MgDirectoryRole -RoleTemplateId $Template.Id
+foreach ($Assignment in $RoleAssignments) {$Role = Get-MgDirectoryRole -Filter "displayName eq '$($Assignment.RoleName)'"
+    if (-not $Role) {$Template = Get-MgDirectoryRoleTemplate | Where-Object { $_.DisplayName -eq$Assignment.RoleName }
+        $Role = New-MgDirectoryRole -RoleTemplateId$Template.Id
     }
     New-MgDirectoryRoleMemberByRef -DirectoryRoleId $Role.Id -BodyParameter @{
         "@odata.id" = "[https://graph.microsoft.com/v1.0/directoryObjects/$($Assignment.UserId](https://graph.microsoft.com/v1.0/directoryObjects/$($Assignment.UserId))"
