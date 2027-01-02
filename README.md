@@ -371,7 +371,7 @@ Expected output displays `SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulti
 Manual user creation risks typos in UPNs, inconsistent department tags, and missing usage locations that block licensing. RHammell Consulting requires a repeatable onboarding workflow that provisions all 15 employees with standardized `firstname.lastname@rhammell.com` sign-in names and enforced password resets at first sign-in.
 
 #### Microsoft 365 Solution
-Importing a single CSV roster via `New-MgUser` or the Microsoft Entra admin center **Bulk create users** workflow provisions all 15 accounts with consistent `Department`, `JobTitle`, and `UsageLocation` attributes and enforces initial password resets. Entra ID is used instead of the Microsoft 365 admin center so initial passwords can be defined in the CSV, accounts remain unlicensed for group-based licensing in Task 3.4, and per-row audit logs are generated.
+Importing a single CSV roster via `New-MgUser` or the Microsoft Entra admin center **Bulk create users** workflow provisions all 15 accounts with consistent attributes and enforces initial password resets. Entra ID is used instead of the Microsoft 365 admin center so initial passwords can be defined in the CSV, accounts remain unlicensed for group-based licensing in Task 3.4, and per-row audit logs are generated.
 
 #### Roster File (`users.csv`)
 Save the following roster as `users.csv`. It uses the exact Microsoft Entra bulk-create column headers so the same file works directly in both the Entra admin center and the PowerShell script below:
