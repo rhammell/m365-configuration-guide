@@ -504,35 +504,47 @@ Expected output shows `SG-Executive` with `2` members, `SG-Finance` with `2` mem
 Assigning licenses individually to 15 users creates ongoing administrative overhead during onboarding and offboarding. RHammell Consulting requires automated license assignment tied directly to department security group membership.
 
 #### Microsoft 365 Solution
-**Group-based licensing** in Microsoft Entra ID attaches the **Microsoft 365 Business Premium** (`SPB`) license SKU directly to `SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulting`. Any user added to one of these groups automatically inherits the full Business Premium service plan (Exchange Online, Teams, SharePoint, Intune, and Defender for Business).
+Assigning **Microsoft 365 Business Premium** licenses to the four department security groups (`SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulting`) via the Microsoft 365 admin center or `Set-MgGroupLicense` automates license provisioning across all 15 users. Because licensing is bound to security group membership rather than individual accounts, future hires inherit the appropriate license upon joining their department group and departed employees release seats automatically upon removal.
 
 #### Admin Center
-1. In the **Microsoft Entra admin center**, navigate to **Identity** > **Billing** > **Licenses** > **All products**.
-2. Select **Microsoft 365 Business Premium** and select **Assign**.
-3. Under **Users and groups**, select **+ Add users and groups**, choose `SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulting`, and select **Assign**.
+1. Sign in to the **Microsoft 365 admin center** (`https://admin.microsoft.com`) and navigate to **Billing** > **Licenses**.
+2. Select **Microsoft 365 Business Premium with Copilot** (or your tenant's Business Premium subscription) to open its license management page.
+3. Under the **Licenses** tab, select **+ Assign licenses** in the table toolbar.
+4. Search for and select your four department security groups (`SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulting`), verify the enabled service plans if needed, and select **Assign**.
+5. Select **Refresh** in the toolbar and confirm that the **Assigned** counter increases from `1/25` to `16/25` and that all four `SG-` groups appear in the table with **Type** set to `Group`[cite: 4].
 
 #### PowerShell
-
-Retrieve the tenant's **Microsoft 365 Business Premium** SKU ID (`SPB`) and assign it to all four department security groups:
+Look up the exact Business Premium `SkuId` in your tenant and assign the license to each department security group using `Set-MgGroupLicense`:
 
 ```powershell
-$BusinessPremiumSku = Get-MgSubscribedSku | Where-Object { $_.SkuPartNumber -eq "SPB" }
+# Retrieve the Business Premium SKU ID (matches both standard and "with Copilot" variants)
+$LicenseSku = Get-MgSubscribedSku | Where-Object { $_.SkuPartNumber -like "*BusinessPremium*" -or $_.SkuPartNumber -eq "SPB" }
 
-$LicenseParams = @{
-    AddLicenses    = @(
-        @{
-            SkuId         = $BusinessPremiumSku.SkuId
-            DisabledPlans = @()
-        }
-    )
-    RemoveLicenses = @()
-}
+$GroupNames = @("SG-Executive", "SG-Finance", "SG-IT", "SG-Consulting")
 
-foreach ($Dept in @("SG-Executive", "SG-Finance", "SG-IT", "SG-Consulting")) {
-    $Group = Get-MgGroup -Filter "displayName eq '$Dept'"
-    Set-MgGroupLicense -GroupId $Group.Id -BodyParameter $LicenseParams
+foreach ($GroupName in $GroupNames) {
+    $Group = Get-MgGroup -Filter "displayName eq '$GroupName'"
+    if ($Group -and $LicenseSku) {
+        Set-MgGroupLicense `
+            -GroupId $Group.Id `
+            -AddLicenses @{ SkuId = $LicenseSku.SkuId } `
+            -RemoveLicenses @()
+    }
 }
 ```
+
+#### Verification
+Confirm that all 15 custom-domain users inherited a license through their security group memberships and that no license assignment errors occurred:
+
+```powershell
+Get-MgUser -Filter "endsWith(userPrincipalName, '@rhammell.com')" -ConsistencyLevel eventual -Property DisplayName, UserPrincipalName, Department, AssignedLicenses, LicenseAssignmentStates |
+    Select-Object DisplayName, UserPrincipalName, Department,
+        @{Name = "LicenseCount"; Expression = { $_.AssignedLicenses.Count } },
+        @{Name = "AssignmentState"; Expression = { ($_.LicenseAssignmentStates.State) -join ", " } } |
+    Sort-Object Department, DisplayName
+```
+
+Expected output shows all 15 `@rhammell.com` accounts with `LicenseCount` set to `1` and `AssignmentState` set to `Active` (confirming clean group-based license inheritance with zero errors).
 
 #### Verification
 
