@@ -529,6 +529,8 @@ foreach ($GroupName in $GroupNames) {
             -GroupId $Group.Id `
             -AddLicenses @{ SkuId = $LicenseSku.SkuId } `
             -RemoveLicenses @()
+    }else {
+        Write-Warning "Skipped $GroupName (Group found: $([bool]$Group), SKU found: $([bool]$LicenseSku))"
     }
 }
 ```
