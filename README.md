@@ -368,12 +368,10 @@ Expected output displays `SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulti
 ### Task 3.2: Bulk Create Employee User Accounts
 
 #### Operational Requirement
-Manually creating 15 individual user accounts through the portal introduces typographical errors in user principal names (UPNs), inconsistent department tags, and missing usage locations (which blocks license assignment). 
-RHammell Consulting requires a repeatable, auditable onboarding workflow that provisions all 15 employees across Executive, Finance, IT, and Consulting with standardized `firstname.lastname@rhammell.com` sign-in names and enforced initial password resets.
+Manual user creation risks typos in UPNs, inconsistent department tags, and missing usage locations that block licensing. RHammell Consulting requires a repeatable onboarding workflow that provisions all 15 employees with standardized `firstname.lastname@rhammell.com` sign-in names and enforced password resets at first sign-in.
 
 #### Microsoft 365 Solution
-Using a structured CSV roster file with `New-MgUser` (or the Microsoft Entra admin center **Bulk create users** workflow) provisions all 15 accounts consistently, populates key directory metadata (`Department`, `JobTitle`, `UsageLocation`), and enforces password changes at first sign-in (`ForceChangePasswordNextSignIn = $true`).
-The Entra admin center is preferred over the Microsoft 365 admin center because it allows you to define exact initial passwords in the CSV, leaves accounts unlicensed so group-based licensing can assign Business Premium cleanly in Task 3.4, and provides downloadable per-row audit logs.
+Importing a single CSV roster via `New-MgUser` or the Microsoft Entra admin center **Bulk create users** workflow provisions all 15 accounts with consistent `Department`, `JobTitle`, and `UsageLocation` attributes and enforces initial password resets. Entra ID is used instead of the Microsoft 365 admin center so initial passwords can be defined in the CSV, accounts remain unlicensed for group-based licensing in Task 3.4, and per-row audit logs are generated.
 
 #### Roster File (`users.csv`)
 Save the following roster as `users.csv`. It uses the exact Microsoft Entra bulk-create column headers so the same file works directly in both the Entra admin center and the PowerShell script below:
