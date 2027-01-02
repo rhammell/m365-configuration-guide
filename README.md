@@ -407,7 +407,9 @@ Sophia Kim,sophia.kim@rhammell.com,TempPass2027!15,true,Sophia,Kim,Associate Con
 Import `users.csv` and provision each user account with `New-MgUser`, enforcing a password change at first sign-in:
 
 ```powershell
-$Users = Import-Csv -Path "./users.csv"
+# Update this path if users.csv is saved outside your current working directory
+$CsvPath = "./users.csv"
+$Users   = Import-Csv -Path $CsvPath
 
 foreach ($User in $Users) {
     $PasswordProfile = @{
