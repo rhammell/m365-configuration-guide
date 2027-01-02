@@ -543,7 +543,8 @@ Get-MgUser -Filter "endsWith(userPrincipalName, '@rhammell.com')" -ConsistencyLe
     Select-Object DisplayName, UserPrincipalName, Department,
         @{Name = "LicenseCount"; Expression = { $_.AssignedLicenses.Count } },
         @{Name = "AssignmentState"; Expression = { ($_.LicenseAssignmentStates.State) -join ", " } } |
-    Sort-Object Department, DisplayName
+    Sort-Object Department, DisplayName |
+    Format-Table -AutoSize
 ```
 
 Expected output shows all 15 `@rhammell.com` accounts with `LicenseCount` set to `1` and `AssignmentState` set to `Active` (confirming clean group-based license inheritance with zero errors).
