@@ -275,7 +275,9 @@ nslookup -type=CNAME enterpriseenrollment.rhammell.com
 Get-MgDomain -DomainId "rhammell.com" | Select-Object Id, IsVerified, SupportedServices
 ```
 
-Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `{Email,Intune}`,
+Expected output confirms `rhammell-com.mail.protection.outlook.com` for `MX`, `v=spf1 include:spf.protection.outlook.com -all` for `TXT`, the corresponding Microsoft targets for all three `CNAME` records, and `SupportedServices` populated with `{Email,Intune}`.
+
+> **Note:** Setting `SupportedServices` via PowerShell binds the workloads in Microsoft Entra ID immediately, but leaves the Microsoft 365 admin center wizard in **Setup incomplete** until a DNS check runs. To clear that status in the portal, open **Settings** > **Domains** > `rhammell.com`, select **Continue setup** in the top toolbar, and click **Continue** through the DNS check screen.
 
 ---
 
