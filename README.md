@@ -511,7 +511,7 @@ Assigning **Microsoft 365 Business Premium** licenses to the four department sec
 2. Select **Microsoft 365 Business Premium with Copilot** (or your tenant's Business Premium subscription) to open its license management page.
 3. Under the **Licenses** tab, select **+ Assign licenses** in the table toolbar.
 4. Search for and select your four department security groups (`SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulting`), verify the enabled service plans if needed, and select **Assign**.
-5. Select **Refresh** in the toolbar and confirm that the **Assigned** counter increases from `1/25` to `16/25` and that all four `SG-` groups appear in the table with **Type** set to `Group`[cite: 4].
+5. Select **Refresh** in the toolbar and confirm that the **Assigned** counter increases from `1/25` to `16/25` and that all four `SG-` groups appear in the table with **Type** set to `Group`.
 
 #### PowerShell
 Look up the exact Business Premium `SkuId` in your tenant and assign the license to each department security group using `Set-MgGroupLicense`:
