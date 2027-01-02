@@ -454,7 +454,7 @@ Once the 15 employee accounts are created, each user must be placed into their c
 Mapping each user's `Department` attribute directly to the matching `SG-<Department>` security group ensures accurate group membership across the directory without manual one-by-one lookups.
 
 #### Admin Center
-1. In the **Microsoft Entra admin center**, navigate to **Identity** > **Groups** > **All groups**.
+1. In the **Microsoft Entra admin center**, navigate to **Entra ID** > **Groups** > **All groups**.
 2. Open each security group (`SG-Executive`, `SG-Finance`, `SG-IT`, and `SG-Consulting`), select **Members** > **Add members**, and add the employees belonging to that department.
 
 #### PowerShell
@@ -494,7 +494,7 @@ foreach ($Dept in @("SG-Executive", "SG-Finance", "SG-IT", "SG-Consulting")) {
 }
 ```
 
-Expected output shows `SG-Executive` with `2` members, `SG-Finance` with `3` members, `SG-IT` with `2` members, and `SG-Consulting` with `8` members (15 total).
+Expected output shows `SG-Executive` with `2` members, `SG-Finance` with `2` members, `SG-IT` with `2` members, and `SG-Consulting` with `9` members (15 total).
 
 ---
 
