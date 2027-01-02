@@ -20,11 +20,11 @@ The guide is organized into nine sections, which follow the setup of a new tenan
 
 Each task follows a five-part structure.
 
-- **Operational Requirement** — Defines what RHammell Consulting needs to accomplish and why
-- **Microsoft 365 Solution** — Identifies the services and features that meet the requirement and explains why they fit
-- **Admin Center** — Walks through implementing the solution in the appropriate Microsoft 365 admin center
-- **PowerShell** — Shows how to implement the same solution from the command line, where supported
-- **Verification** — Explains how to test the result and confirm that it meets the operational requirement
+- **Operational Requirement** - Defines what RHammell Consulting needs to accomplish and why
+- **Microsoft 365 Solution** - Identifies the services and features that meet the requirement and explains why they fit
+- **Admin Center** - Walks through implementing the solution in the appropriate Microsoft 365 admin center
+- **PowerShell** - Shows how to implement the same solution from the command line, where supported
+- **Verification** - Explains how to test the result and confirm that it meets the operational requirement
 
 Choose either the Admin Center or PowerShell instructions to implement the solution, then follow the verification steps.
 
@@ -59,18 +59,18 @@ The following values are used throughout this guide to represent the Microsoft 3
 
 ## Table of Contents
 
-- [Section 1 — Set up PowerShell tooling and connect to Microsoft 365](#section-1--set-up-the-powershell-administration-environment)
-- [Section 2 — Custom Domain and DNS Configuration](#section-2--custom-domain-and-dns-configuration)
-- [Section 3 — Manage users, groups, and licensing](#section-3--manage-users-groups-and-licensing)
-- [Section 4 — Secure identities and authentication](#section-4--secure-identities-and-authentication)
-- [Section 5 — Configure Exchange Online and email security](#section-5--configure-exchange-online-and-email-security)
-- [Section 6 — Configure Microsoft Teams, SharePoint, and OneDrive](#section-6--configure-microsoft-teams-sharepoint-and-onedrive)
-- [Section 7 — Configure Microsoft Intune device management and Defender](#section-7--configure-microsoft-intune-device-management-and-defender)
-- [Section 8 — Configure data governance, compliance, and audit logging](#section-8--configure-data-governance-compliance-and-audit-logging)
-- [Section 9 — Operationalize monitoring, reporting, and ongoing administration](#section-9--operationalize-monitoring-reporting-and-ongoing-administration)
+- [Section 1 - Set up the PowerShell administration environment](#section-1---set-up-the-powershell-administration-environment)
+- [Section 2 - Custom Domain and DNS Configuration](#section-2---custom-domain-and-dns-configuration)
+- [Section 3 - Manage users, groups, and licensing](#section-3---manage-users-groups-and-licensing)
+- [Section 4 - Secure identities and authentication](#section-4---secure-identities-and-authentication)
+- [Section 5 - Configure Exchange Online and email security](#section-5---configure-exchange-online-and-email-security)
+- [Section 6 - Configure Microsoft Teams, SharePoint, and OneDrive](#section-6---configure-microsoft-teams-sharepoint-and-onedrive)
+- [Section 7 - Configure Microsoft Intune device management and Defender](#section-7---configure-microsoft-intune-device-management-and-defender)
+- [Section 8 - Configure data governance, compliance, and audit logging](#section-8---configure-data-governance-compliance-and-audit-logging)
+- [Section 9 - Operationalize monitoring, reporting, and ongoing administration](#section-9---operationalize-monitoring-reporting-and-ongoing-administration)
 - [Microsoft references](#microsoft-references)
 
-## Section 1 — Set up the PowerShell administration environment
+## Section 1 - Set up the PowerShell administration environment
 
 This section prepares the local workstation for command-line administration by installing the required Microsoft 365 PowerShell modules and verifying authenticated connections to Microsoft Graph and Exchange Online.
 
@@ -309,7 +309,7 @@ Get-MgDomain | Select-Object Id, IsVerified, IsDefault
 
 Expected output shows `rhammell.com` with `IsDefault` set to `True` and `rhammell.onmicrosoft.com` with `IsDefault` set to `False`.
 
-## Section 3 — Manage users, groups, and licensing
+## Section 3 - Manage users, groups, and licensing
 
 This section populates the RHammell Consulting directory with its 15 employee accounts and four department security groups, configures group-based Microsoft 365 Business Premium licensing, and delegates least-privilege administrative roles for day-to-day operations.
 
@@ -605,7 +605,7 @@ foreach ($RoleName in @("User Administrator", "Exchange Administrator", "Helpdes
 Expected output confirms `Liam O'Connor` (`loconnor@rhammell.com`) holds **User Administrator** and **Exchange Administrator**, and `Priya Patel` (`ppatel@rhammell.com`) holds **Helpdesk Administrator**.
 
 
-## Section 4 — Secure identities and authentication
+## Section 4 - Secure identities and authentication
 
 This section hardens identity security across RHammell Consulting by provisioning an emergency break-glass administrator account, replacing baseline Security Defaults with targeted Conditional Access policies, blocking legacy authentication protocols, and enabling Self-Service Password Reset (SSPR) with modern authentication methods.
 
@@ -982,7 +982,7 @@ Get-MgPolicyAuthenticationMethodPolicy |
 
 Expected output confirms `MicrosoftAuthenticator` and `Fido2` are `enabled`, while `Sms` and `Voice` are `disabled`.
 
-## Section 5 — Configure Exchange Online and email security
+## Section 5 - Configure Exchange Online and email security
 
 This section completes email authentication for RHammell Consulting (`rhammell.com`) by enabling DKIM signing and publishing a DMARC policy, provisions shared departmental mailboxes for team collaboration, tightens anti-phishing and malware baselines, and blocks automatic external email forwarding.
 
@@ -1231,7 +1231,7 @@ Get-HostedOutboundSpamFilterPolicy -Identity "Default" |
 
 Expected output displays `AutoForwardingMode` as `Off`.
 
-## Section 6 — Configure Microsoft Teams, SharePoint, and OneDrive
+## Section 6 - Configure Microsoft Teams, SharePoint, and OneDrive
 
 This section establishes secure collaboration and document storage across RHammell Consulting by configuring tenant-wide external sharing boundaries, provisioning department-scoped Microsoft Teams workspaces, locking down external guest access and unauthenticated sharing links, and configuring OneDrive storage and retention defaults.
 
@@ -1477,7 +1477,7 @@ Get-MgAdminSharepointSetting |
 
 Expected output displays `DefaultOneDriveStorageLimitInMB` as `1048576` and `DeletedUserPersonalSiteRetentionPeriodInDays` as `90`.
 
-## Section 7 — Configure Microsoft Intune device management and Defender
+## Section 7 - Configure Microsoft Intune device management and Defender
 
 This section establishes mobile device management (MDM), security baselines, and endpoint protection across RHammell Consulting's workstations by configuring Intune automatic enrollment, deploying Windows device compliance and Defender for Business security baselines, configuring Microsoft 365 Apps deployment, and enforcing device-based Conditional Access.
 
@@ -1772,7 +1772,7 @@ Get-MgIdentityConditionalAccessPolicy |
 
 Expected output lists `CA001`, `CA002`, `CA003`, and `CA004: Require Compliant Device for Executive & Finance`.
 
-## Section 8 — Configure data governance, compliance, and audit logging
+## Section 8 - Configure data governance, compliance, and audit logging
 
 This section establishes data protection, retention, and forensic visibility across RHammell Consulting by verifying unified audit logging, deploying Microsoft Purview sensitivity labels and Data Loss Prevention (DLP) policies, configuring retention baselines, and enabling Microsoft Entra sign-in and audit log diagnostics.
 
@@ -2021,7 +2021,7 @@ Write-Output "Retrieved $AuditCount directory audit events and$SignInCount sign-
 
 Expected output confirms non-zero counts for both directory audit logs and sign-in logs.
 
-## Section 9 — Operationalize monitoring, reporting, and ongoing administration
+## Section 9 - Operationalize monitoring, reporting, and ongoing administration
 
 This section establishes ongoing operational visibility and lifecycle governance across RHammell Consulting by configuring Microsoft 365 service health notifications, reviewing Microsoft Secure Score baselines, configuring security and usage alerting, and standardizing employee offboarding procedures.
 
